@@ -64,6 +64,7 @@
 | - dosage                |
 | - instructions          |
 | - date_issued           |
+| - logs (Array)          |
 +-------------------------+
 ```
 
