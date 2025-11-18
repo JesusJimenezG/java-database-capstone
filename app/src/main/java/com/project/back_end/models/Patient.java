@@ -86,10 +86,6 @@ public class Patient {
     @Size(max = 255)
     private String address;
 
-    @NotNull
-    @Pattern(regexp = "^\\d{4}-\\d{2}-\\d{2}$") // YYYY-MM-DD format
-    private String dateOfBirth;
-
     public Long getId() {
         return id;
     }
@@ -143,14 +139,4 @@ public class Patient {
         this.address = address;
     }
 
-    public String getDateOfBirth() {
-        return dateOfBirth;
-    }
-
-    public void setDateOfBirth(String dateOfBirth) {
-        this.dateOfBirth = dateOfBirth;
-        // You may want to validate the date format
-        // For example: if (!dateOfBirth.matches("yyyy-MM-dd")) { throw new
-        // IllegalArgumentException("Invalid date format"); }
-    }
 }

@@ -54,13 +54,9 @@ public class Admin {
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
 
-    @NotNull(message = "Name cannot be null")
-    private String name;
-
     public Admin() {
         this.username = "";
         this.password = "";
-        this.name = "";
     }
 
     public Long getId() {
@@ -85,13 +81,5 @@ public class Admin {
 
     public void setPassword(String password) {
         this.password = password;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
     }
 }
