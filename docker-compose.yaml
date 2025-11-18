@@ -1,0 +1,51 @@
+# version: "3.9"
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: cms-mysql
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -p\"$${SPRING_DATASOURCE_PASSWORD}\""]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+
+  mongo:
+    image: mongo:7
+    container_name: cms-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  app:
+    build: .
+    container_name: cms-app
+    # restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      mongo:
+        condition: service_started
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+      
+    
+    # If you want faster reload of static/templates without rebuild:
+    # volumes:
+    #   - ./src/main/resources:/app/src/main/resources
+
+volumes:
+  mysql_data:
+  mongo_data:
