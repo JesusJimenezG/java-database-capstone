@@ -1,14 +1,12 @@
 // patientDashboard.js
-import { getDoctors } from './services/doctorServices.js';
+import { getDoctors, filterDoctors } from './services/doctorServices.js';
 import { openModal } from './components/modals.js';
 import { createDoctorCard } from './components/doctorCard.js';
-import { filterDoctors } from './services/doctorServices.js';//call the same function to avoid duplication coz the functionality was same
 import { patientSignup, patientLogin } from './services/patientServices.js';
-
-
 
 document.addEventListener("DOMContentLoaded", () => {
   loadDoctorCards();
+  populateSpecialtyFilter();
 });
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -42,18 +40,49 @@ function loadDoctorCards() {
       console.error("Failed to load doctors:", error);
     });
 }
+
+function populateSpecialtyFilter() {
+  getDoctors()
+    .then(doctors => {
+      const specialtySet = new Set();
+      doctors.forEach(doctor => {
+        if (doctor.specialty) {
+          specialtySet.add(doctor.specialty);
+        }
+      });
+      
+      const filterSpecialty = document.getElementById("filterSpecialty");
+      if (filterSpecialty) {
+        specialtySet.forEach(specialty => {
+          const option = document.createElement("option");
+          option.value = specialty;
+          option.textContent = specialty.charAt(0).toUpperCase() + specialty.slice(1);
+          filterSpecialty.appendChild(option);
+        });
+      }
+    })
+    .catch(error => {
+      console.error("Failed to populate specialty filter:", error);
+    });
+}
+
 // Filter Input
-document.getElementById("searchBar").addEventListener("input", filterDoctorsOnChange);
-document.getElementById("filterTime").addEventListener("change", filterDoctorsOnChange);
-document.getElementById("filterSpecialty").addEventListener("change", filterDoctorsOnChange);
+const searchBar = document.getElementById("searchBar");
+if (searchBar) searchBar.addEventListener("input", filterDoctorsOnChange);
 
+const searchBtn = document.getElementById("searchBtn");
+if (searchBtn) searchBtn.addEventListener("click", filterDoctorsOnChange);
 
+const filterTime = document.getElementById("filterTime");
+if (filterTime) filterTime.addEventListener("change", filterDoctorsOnChange);
+
+const filterSpecialty = document.getElementById("filterSpecialty");
+if (filterSpecialty) filterSpecialty.addEventListener("change", filterDoctorsOnChange);
 
 function filterDoctorsOnChange() {
   const searchBar = document.getElementById("searchBar").value.trim();
   const filterTime = document.getElementById("filterTime").value;
   const filterSpecialty = document.getElementById("filterSpecialty").value;
-
 
   const name = searchBar.length > 0 ? searchBar : null;
   const time = filterTime.length > 0 ? filterTime : null;
@@ -110,8 +139,8 @@ window.loginPatient = async function () {
     const password = document.getElementById("password").value;
 
     const data = {
-      email,
-      password
+      identifier: email,
+      password: password
     }
     console.log("loginPatient :: ", data)
     const response = await patientLogin(data);
@@ -120,17 +149,19 @@ window.loginPatient = async function () {
     if (response.ok) {
       const result = await response.json();
       console.log(result);
+      localStorage.setItem('token', result.token);
+      // Close modal before redirect
+      const modal = document.getElementById('modal');
+      if (modal) {
+        modal.style.display = 'none';
+      }
       selectRole('loggedPatient');
-      localStorage.setItem('token', result.token)
-      window.location.href = '/pages/loggedPatientDashboard.html';
     } else {
       alert('❌ Invalid credentials!');
     }
   }
   catch (error) {
-    alert("❌ Failed to Login : ", error);
+    alert("❌ Failed to Login : " + error.message);
     console.log("Error :: loginPatient :: ", error)
   }
-
-
 }

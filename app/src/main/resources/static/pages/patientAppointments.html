@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="../assets/css/style.css">
   <script src="../js/render.js" defer></script>
   <script src="../js/util.js" defer></script>
-  <script src="../js/components/header.js" defer></script>
+  <script type="module" src="../js/components/header.js" defer></script>
   <script src="../js/components/footer.js" defer></script>
   <script type="module" src="../js/patientAppointment.js" defer></script>
 </head>
@@ -22,15 +22,22 @@
       <div id="header"></div>
       <div class="main-content">
         <h2>Patient <span>Appointment</span></h2>
-        <input type="text" id="searchBar" class="searchBar" placeholder="Search Bar for custom output" />
-                <div class="filter-wrapper">
-                    <select class="filter-select" id="appointmentFilter">
-                        <option value="allAppointments">All Appointments</option>
-                        <option value="future">Upcoming Appointments</option>
-                        <option value="past">Past Appointments</option>
-                    </select>
-                </div>
-        <table id="patientTable">
+        
+        <div class="search-section">
+            <input type="text" id="searchBar" placeholder="Search by doctor name..." />
+            <button id="searchBtn" class="search-btn">Search</button>
+        </div>
+
+        <div class="filter-section">
+            <select id="appointmentFilter" style="padding: 10px; border: 2px solid #ddd; border-radius: 8px; font-size: 14px; cursor: pointer; height: 40px; min-width: 200px;">
+                <option value="allAppointments">All Appointments</option>
+                <option value="future">Upcoming Appointments</option>
+                <option value="past">Past Appointments</option>
+            </select>
+        </div>
+
+        <div class="table-section">
+            <table id="patientTable">
           <thead class="table-header">
             <tr>
               <th>Patient Name</th>
@@ -44,6 +51,7 @@
             <!-- rows will be inserted here dynamically -->
           </tbody>
         </table>
+        </div>
       </div>
       <div id="footer"></div>
     </div>

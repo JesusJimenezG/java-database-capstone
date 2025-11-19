@@ -81,7 +81,20 @@ function redirectToUpdatePage(appointment) {
 
 
 // Search and Filter Listeners
-document.getElementById("searchBar").addEventListener("input", handleFilterChange);
+const searchBtn = document.getElementById("searchBtn");
+if (searchBtn) {
+  searchBtn.addEventListener("click", handleFilterChange);
+}
+
+const searchBar = document.getElementById("searchBar");
+if (searchBar) {
+  searchBar.addEventListener("keypress", (e) => {
+    if (e.key === "Enter") {
+      handleFilterChange();
+    }
+  });
+}
+
 document.getElementById("appointmentFilter").addEventListener("change", handleFilterChange);
 
 async function handleFilterChange() {
@@ -92,9 +105,13 @@ async function handleFilterChange() {
   const condition = filterValue === "allAppointments" ? null : filterValue || null;
 
   try {
-    const response = await filterAppointments(condition, name, token);
-    const appointments = response?.appointments || [];
-    filteredAppointments = appointments.filter(app => app.patientId === patientId);
+    // filterAppointments returns the array directly
+    const appointments = await filterAppointments(condition, name, token);
+    
+    // We need to filter by patientId because the backend filter might return appointments for other patients if not scoped correctly
+    // However, if the backend is secure, it should only return for this patient. 
+    // Assuming the backend filter endpoint might be generic, we filter here to be safe.
+    filteredAppointments = (appointments || []).filter(app => app.patientId === patientId);
 
     renderAppointments(filteredAppointments);
   } catch (error) {

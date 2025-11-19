@@ -7,22 +7,39 @@ function selectRole(role) {
     if (token) {
       window.location.href = `/adminDashboard/${token}`;
     }
-  } if (role === "patient") {
+  } else if (role === "patient") {
     window.location.href = "/pages/patientDashboard.html";
   } else if (role === "doctor") {
     if (token) {
       window.location.href = `/doctorDashboard/${token}`;
-    } else if (role === "loggedPatient") {
-      window.location.href = "loggedPatientDashboard.html";
     }
+  } else if (role === "loggedPatient") {
+    window.location.href = "/pages/loggedPatientDashboard.html";
   }
 }
 
 
 function renderContent() {
   const role = getRole();
+  const token = localStorage.getItem('token');
+
+  // If on patient dashboard and no role is set, set it to patient
+  if (!role && window.location.pathname.includes('/patientDashboard.html')) {
+    setRole('patient');
+    return;
+  }
+
+  // Allow patient role (browsing without login) and loggedPatient role (authenticated)
   if (!role) {
     window.location.href = "/"; // if no role, send to role selection page
+    return;
+  }
+
+  // For authenticated roles, verify token exists
+  if ((role === 'admin' || role === 'doctor' || role === 'loggedPatient') && !token) {
+    // Clear invalid role and redirect to home
+    clearRole();
+    window.location.href = "/";
     return;
   }
 }

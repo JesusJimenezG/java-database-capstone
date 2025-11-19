@@ -86,6 +86,8 @@ public class Patient {
     @Size(max = 255)
     private String address;
 
+    private String gender;
+
     public Long getId() {
         return id;
     }
@@ -139,4 +141,11 @@ public class Patient {
         this.address = address;
     }
 
+    public String getGender() {
+        return gender;
+    }
+
+    public void setGender(String gender) {
+        this.gender = gender;
+    }
 }

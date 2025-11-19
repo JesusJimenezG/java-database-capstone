@@ -5,7 +5,8 @@
     box-sizing: border-box;
 }
 
-html, body {
+html,
+body {
     height: 100%;
     font-family: Arial, sans-serif;
 }
@@ -46,14 +47,22 @@ h2 {
 }
 
 /* Interactive Elements */
-#searchBar {
+.search-section {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    align-items: center;
+    justify-content: center;
     width: 100%;
-    max-width: 400px;
+    max-width: 500px;
+}
+
+#searchBar {
+    flex: 1;
     padding: 12px 16px;
     font-size: 16px;
     border: 2px solid #ddd;
     border-radius: 8px;
-    margin-bottom: 20px;
     transition: border-color 0.3s ease;
 }
 
@@ -61,6 +70,22 @@ h2 {
     outline: none;
     border-color: #007bff;
     box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+}
+
+.search-btn {
+    padding: 12px 24px;
+    font-size: 16px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    white-space: nowrap;
+}
+
+.search-btn:hover {
+    background-color: #0056b3;
 }
 
 .filter-section {
@@ -88,7 +113,8 @@ h2 {
 }
 
 /* Buttons */
-.button, button {
+.button,
+button {
     background-color: #A62B1F;
     color: white;
     border: none;
@@ -101,7 +127,8 @@ h2 {
     transition: background-color 0.3s ease;
 }
 
-.button:hover, button:hover {
+.button:hover,
+button:hover {
     background-color: #8a2318;
 }
 
@@ -132,11 +159,12 @@ h2 {
     height: 100%;
     background-color: rgba(0, 0, 0, 0.5);
     transition: opacity 0.3s ease;
+    align-items: center;
+    justify-content: center;
 }
 
-.modal-content {
+#modal-body {
     background-color: white;
-    margin: 5% auto;
     padding: 30px;
     border-radius: 12px;
     width: 90%;
@@ -146,7 +174,7 @@ h2 {
     transition: transform 0.3s ease;
 }
 
-.modal.show .modal-content {
+.modal[style*="display: block"] #modal-body {
     transform: translateY(0);
 }
 
@@ -170,6 +198,7 @@ h2 {
 /* Modal Form Inputs */
 .modal input[type="text"],
 .modal input[type="email"],
+.modal input[type="password"],
 .modal input[type="tel"],
 .modal select,
 .modal textarea {
@@ -190,6 +219,42 @@ h2 {
     box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
 }
 
+/* Modal Availability Section */
+.availability-container {
+    margin: 15px 0;
+}
+
+.availabilityLabel {
+    display: block;
+    margin-bottom: 10px;
+    font-weight: bold;
+    color: #333;
+}
+
+.checkbox-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+.checkbox-group label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.checkbox-group input[type="checkbox"] {
+    width: auto;
+    margin: 0;
+    cursor: pointer;
+}
+
+
+
+
 /* Doctor Cards and Content Area */
 #content {
     width: 100%;
@@ -198,6 +263,35 @@ h2 {
     gap: 20px;
     justify-content: center;
     margin-top: 20px;
+}
+
+/* Loading, Error, and No Results States */
+.loading,
+.error,
+.no-results {
+    width: 100%;
+    text-align: center;
+    padding: 40px 20px;
+    font-size: 16px;
+    color: #666;
+}
+
+.loading {
+    color: #007bff;
+}
+
+.error {
+    color: #dc3545;
+    background-color: #f8d7da;
+    border: 1px solid #f5c6cb;
+    border-radius: 8px;
+}
+
+.no-results {
+    color: #856404;
+    background-color: #fff3cd;
+    border: 1px solid #ffeaa7;
+    border-radius: 8px;
 }
 
 .doctor-card {
@@ -242,29 +336,37 @@ h2 {
     .main-content {
         padding: 20px;
     }
-    
+
+    .search-section {
+        max-width: 100%;
+        flex-direction: column;
+    }
+
+    .search-btn {
+        width: 100%;
+    }
+
     .filter-section {
         flex-direction: column;
         align-items: center;
     }
-    
+
     .filter-section select {
         width: 100%;
         max-width: 300px;
     }
-    
+
     #searchBar {
-        max-width: 300px;
+        width: 100%;
     }
-    
+
     .doctor-card {
         width: 100%;
         max-width: 350px;
     }
-    
-    .modal-content {
+
+    #modal-body {
         width: 95%;
-        margin: 10% auto;
         padding: 20px;
     }
 }

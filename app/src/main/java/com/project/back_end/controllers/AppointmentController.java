@@ -1,48 +1,131 @@
 package com.project.back_end.controllers;
 
+import com.project.back_end.models.Appointment;
+import com.project.back_end.services.AppointmentService;
+import com.project.back_end.services.Service;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/appointments")
 public class AppointmentController {
 
-// 1. Set Up the Controller Class:
-//    - Annotate the class with `@RestController` to define it as a REST API controller.
-//    - Use `@RequestMapping("/appointments")` to set a base path for all appointment-related endpoints.
-//    - This centralizes all routes that deal with booking, updating, retrieving, and canceling appointments.
+    @Autowired
+    private AppointmentService appointmentService;
 
+    @Autowired
+    private Service service;
 
-// 2. Autowire Dependencies:
-//    - Inject `AppointmentService` for handling the business logic specific to appointments.
-//    - Inject the general `Service` class, which provides shared functionality like token validation and appointment checks.
+    @GetMapping("/{date}/{patientName}/{token}")
+    public ResponseEntity<?> getAppointments(@PathVariable String date, @PathVariable String patientName,
+            @PathVariable String token) {
+        try {
+            // Validate token for doctor role
+            ResponseEntity<Map<String, String>> tokenValidation = service.validateToken(token, "doctor");
+            if (tokenValidation != null) {
+                return tokenValidation;
+            }
 
+            LocalDate appointmentDate = LocalDate.parse(date);
+            Map<String, Object> result = appointmentService.getAppointment(patientName, appointmentDate, token);
 
-// 3. Define the `getAppointments` Method:
-//    - Handles HTTP GET requests to fetch appointments based on date and patient name.
-//    - Takes the appointment date, patient name, and token as path variables.
-//    - First validates the token for role `"doctor"` using the `Service`.
-//    - If the token is valid, returns appointments for the given patient on the specified date.
-//    - If the token is invalid or expired, responds with the appropriate message and status code.
+            if (result.containsKey("error")) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(result);
+            }
 
+            return ResponseEntity.ok(result);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("message", "An error occurred while fetching appointments"));
+        }
+    }
 
-// 4. Define the `bookAppointment` Method:
-//    - Handles HTTP POST requests to create a new appointment.
-//    - Accepts a validated `Appointment` object in the request body and a token as a path variable.
-//    - Validates the token for the `"patient"` role.
-//    - Uses service logic to validate the appointment data (e.g., check for doctor availability and time conflicts).
-//    - Returns success if booked, or appropriate error messages if the doctor ID is invalid or the slot is already taken.
+    @PostMapping("/{token}")
+    public ResponseEntity<?> bookAppointment(@RequestBody Appointment appointment, @PathVariable String token) {
+        try {
+            // Validate token for patient role
+            ResponseEntity<Map<String, String>> tokenValidation = service.validateToken(token, "patient");
+            if (tokenValidation != null) {
+                return tokenValidation;
+            }
 
+            // Validate appointment data
+            int validationResult = service.validateAppointment(appointment);
+            if (validationResult != 1) {
+                String message = validationResult == -1 ? "Invalid doctor ID" : "Appointment time unavailable";
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message", message));
+            }
 
-// 5. Define the `updateAppointment` Method:
-//    - Handles HTTP PUT requests to modify an existing appointment.
-//    - Accepts a validated `Appointment` object and a token as input.
-//    - Validates the token for `"patient"` role.
-//    - Delegates the update logic to the `AppointmentService`.
-//    - Returns an appropriate success or failure response based on the update result.
+            int result = appointmentService.bookAppointment(appointment);
 
+            if (result == 1) {
+                return ResponseEntity.ok(Map.of("message", "Appointment booked successfully"));
+            } else {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                        .body(Map.of("message", "Failed to book appointment"));
+            }
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("message", "An error occurred while booking appointment"));
+        }
+    }
 
-// 6. Define the `cancelAppointment` Method:
-//    - Handles HTTP DELETE requests to cancel a specific appointment.
-//    - Accepts the appointment ID and a token as path variables.
-//    - Validates the token for `"patient"` role to ensure the user is authorized to cancel the appointment.
-//    - Calls `AppointmentService` to handle the cancellation process and returns the result.
+    @PutMapping("/{token}")
+    public ResponseEntity<?> updateAppointment(@RequestBody Appointment appointment, @PathVariable String token) {
+        try {
+            // Validate token for patient role
+            ResponseEntity<Map<String, String>> tokenValidation = service.validateToken(token, "patient");
+            if (tokenValidation != null) {
+                return tokenValidation;
+            }
 
+            ResponseEntity<Map<String, String>> result = appointmentService.updateAppointment(appointment);
+            return result;
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("message", "An error occurred while updating appointment"));
+        }
+    }
 
+    @DeleteMapping("/{id}/{token}")
+    public ResponseEntity<?> cancelAppointment(@PathVariable long id, @PathVariable String token) {
+        try {
+            // Validate token for patient role
+            ResponseEntity<Map<String, String>> tokenValidation = service.validateToken(token, "patient");
+            if (tokenValidation != null) {
+                return tokenValidation;
+            }
+
+            ResponseEntity<Map<String, String>> result = appointmentService.cancelAppointment(id, token);
+            return result;
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("message", "An error occurred while canceling appointment"));
+        }
+    }
+
+    @GetMapping("/doctor/{token}")
+    public ResponseEntity<?> getAppointmentsByDoctor(@PathVariable String token) {
+        try {
+            // Validate token for doctor role
+            ResponseEntity<Map<String, String>> tokenValidation = service.validateToken(token, "doctor");
+            if (tokenValidation != null) {
+                return tokenValidation;
+            }
+
+            Map<String, Object> result = appointmentService.getAllAppointmentsForDoctor(token);
+            if (result.containsKey("error")) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(result);
+            }
+            return ResponseEntity.ok(result);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("message", "An error occurred while fetching appointments"));
+        }
+    }
 }

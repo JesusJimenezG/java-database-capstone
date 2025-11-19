@@ -313,17 +313,19 @@
   }
 
   .searchBar{
-    height: 30px;
-    padding:20px;
+    height: 45px;
+    padding: 12px 20px;
     font-size: 16px;
-    margin-bottom: 30px;
-    border: 0.2px solid grey;
+    margin-bottom: 20px;
+    border: 1.5px solid #ccc;
+    border-radius: 8px;
+    transition: all 0.3s ease;
 }
 
   .searchBar:focus{
     outline: none;
     border-color: #015c5d;
-    box-shadow: 0 0 5px rgba(1, 92, 93, 0.697);
+    box-shadow: 0 0 8px rgba(1, 92, 93, 0.3);
 }
 
 .filter-wrapper {

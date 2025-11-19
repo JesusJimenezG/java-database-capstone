@@ -1,145 +1,127 @@
-// Header Component - Dynamic Role-Based Navigation
+import { openModal } from './modals.js';
 
 function renderHeader() {
     const headerDiv = document.getElementById("header");
-    
-    // Don't show role-based header on homepage
-    if (window.location.pathname.endsWith("/")) {
+    if (!headerDiv) return;
+
+    // Check current page. Don't show role-based header on homepage (index.html)
+    // Assuming homepage is "/" or "/index.html"
+    if (window.location.pathname === "/" || window.location.pathname.endsWith("/index.html")) {
+        // Clear session on homepage visit as per hint
         localStorage.removeItem("userRole");
         localStorage.removeItem("token");
+        // We might want to render a simple default header or nothing.
+        // The prompt says "We don’t want to show the role-based header on the homepage".
+        // But index.html has <div id="header"></div>.
+        // I'll leave it empty or render a generic brand header if needed. 
+        // For now, I'll just return or render a basic logo.
         headerDiv.innerHTML = `
             <header class="header">
                 <div class="logo-section">
                     <img src="./assets/images/logo/logo.png" alt="Hospital CRM Logo" class="logo-img">
                     <span class="logo-title">Hospital CMS</span>
                 </div>
-            </header>`;
+            </header>
+        `;
         return;
     }
-    
-    // Get user role and authentication token
+
     const role = localStorage.getItem("userRole");
     const token = localStorage.getItem("token");
-    
-    // Check for invalid session - logged in roles must have token
+
+    // Check invalid session
     if ((role === "loggedPatient" || role === "admin" || role === "doctor") && !token) {
         localStorage.removeItem("userRole");
         alert("Session expired or invalid login. Please log in again.");
         window.location.href = "/";
         return;
     }
-    
-    // Initialize header content with logo
-    let headerContent = `
-        <header class="header">
-            <div class="logo-section">
-                <img src="../assets/images/logo/logo.png" alt="Hospital CRM Logo" class="logo-img">
-                <span class="logo-title">Hospital CMS</span>
-            </div>
-            <nav>`;
-    
-    // Add role-specific navigation
+
+    let headerContent = `<header class="header">
+        <a href="/" class="logo-link">
+            <img src="../assets/images/logo/logo.png" alt="Hospital CRM Logo" class="logo-img">
+            <span class="logo-title">Hospital CMS</span>
+        </a>
+        <nav>`;
+
     if (role === "admin") {
         headerContent += `
-            <button id="addDocBtn" class="adminBtn" onclick="openModal('addDoctor')">Add Doctor</button>
-            <a href="#" onclick="logout()">Logout</a>`;
+            <button id="addDocBtn" class="adminBtn" style="margin-right: 15px; padding: 8px 16px; background: #015c5d; color: white; border: none; border-radius: 5px; cursor: pointer;">Add Doctor</button>
+            <a href="#" id="logoutBtn" class="doctorHeader">Logout</a>`;
     } else if (role === "doctor") {
         headerContent += `
-            <button id="doctorHome" class="adminBtn" onclick="selectRole('doctor')">Home</button>
-            <a href="#" onclick="logout()">Logout</a>`;
+            <span style="margin-right: 15px;">Welcome, Doctor</span>
+            <a href="#" id="logoutBtn" class="doctorHeader">Logout</a>`;
     } else if (role === "patient") {
+        // Not logged in patient viewing the dashboard?
+        // The prompt says: patient ➜ Show "Login" and "Sign Up"
         headerContent += `
-            <button id="patientLogin" class="adminBtn">Login</button>
-            <button id="patientSignup" class="adminBtn">Sign Up</button>`;
+            <a href="#" id="patientLogin" class="doctorHeader" style="margin-right: 15px;">Login</a>
+            <a href="#" id="patientSignup" class="doctorHeader">Sign Up</a>`;
     } else if (role === "loggedPatient") {
         headerContent += `
-            <button id="home" class="adminBtn" onclick="window.location.href='/pages/loggedPatientDashboard.html'">Home</button>
-            <button id="patientAppointments" class="adminBtn" onclick="window.location.href='/pages/patientAppointments.html'">Appointments</button>
-            <a href="#" onclick="logoutPatient()">Logout</a>`;
+            <a href="/pages/loggedPatientDashboard.html" class="doctorHeader" style="margin-right: 15px;">Home</a>
+            <a href="/pages/patientAppointments.html" class="doctorHeader" style="margin-right: 15px;">Appointments</a>
+            <a href="#" id="logoutBtn" class="doctorHeader">Logout</a>`;
+    } else {
+        // Fallback
+        headerContent += `<a href="/" class="doctorHeader">Home</a>`;
     }
-    
-    // Close navigation and header
-    headerContent += `
-            </nav>
-        </header>`;
-    
-    // Inject header content into page
+
+    headerContent += `</nav></header>`;
+
     headerDiv.innerHTML = headerContent;
-    
-    // Attach event listeners to dynamically created elements
     attachHeaderButtonListeners();
 }
 
-// Attach event listeners to header buttons
 function attachHeaderButtonListeners() {
-    // Patient Login Button
-    const patientLoginBtn = document.getElementById("patientLogin");
-    if (patientLoginBtn) {
-        patientLoginBtn.addEventListener("click", function() {
-            openModal('patientLogin');
-        });
-    }
-    
-    // Patient Signup Button  
-    const patientSignupBtn = document.getElementById("patientSignup");
-    if (patientSignupBtn) {
-        patientSignupBtn.addEventListener("click", function() {
-            openModal('patientSignup');
-        });
-    }
-    
-    // Add Doctor Button
     const addDocBtn = document.getElementById("addDocBtn");
     if (addDocBtn) {
-        addDocBtn.addEventListener("click", function() {
+        addDocBtn.addEventListener("click", () => {
             openModal('addDoctor');
         });
     }
-    
-    // Doctor Home Button
-    const doctorHomeBtn = document.getElementById("doctorHome");
-    if (doctorHomeBtn) {
-        doctorHomeBtn.addEventListener("click", function() {
-            selectRole('doctor');
+
+    const logoutBtn = document.getElementById("logoutBtn");
+    if (logoutBtn) {
+        logoutBtn.addEventListener("click", (e) => {
+            e.preventDefault();
+            logout();
         });
     }
-    
-    // Patient Home Button
-    const homeBtn = document.getElementById("home");
-    if (homeBtn) {
-        homeBtn.addEventListener("click", function() {
-            window.location.href = '/pages/loggedPatientDashboard.html';
+
+    const patientLoginBtn = document.getElementById("patientLogin");
+    if (patientLoginBtn) {
+        patientLoginBtn.addEventListener("click", (e) => {
+            e.preventDefault();
+            openModal('patientLogin');
         });
     }
-    
-    // Patient Appointments Button
-    const appointmentsBtn = document.getElementById("patientAppointments");
-    if (appointmentsBtn) {
-        appointmentsBtn.addEventListener("click", function() {
-            window.location.href = '/pages/patientAppointments.html';
+
+    const patientSignupBtn = document.getElementById("patientSignup");
+    if (patientSignupBtn) {
+        patientSignupBtn.addEventListener("click", (e) => {
+            e.preventDefault();
+            openModal('patientSignup');
         });
     }
 }
 
-// Logout function - removes all session data
 function logout() {
     localStorage.removeItem("token");
     localStorage.removeItem("userRole");
     window.location.href = "/";
 }
 
-// Patient logout - keeps patient role for login/signup display
 function logoutPatient() {
     localStorage.removeItem("token");
     localStorage.setItem("userRole", "patient");
     window.location.href = "/pages/patientDashboard.html";
 }
 
-// Initialize header when page loads
-document.addEventListener('DOMContentLoaded', function() {
-    renderHeader();
-});
+// Make functions global if needed or just run renderHeader
+window.logout = logout;
+window.logoutPatient = logoutPatient;
 
-// Also call renderHeader directly for compatibility
-renderHeader();
-   
+// Run on load
+document.addEventListener("DOMContentLoaded", renderHeader);

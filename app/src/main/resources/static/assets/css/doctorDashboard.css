@@ -5,7 +5,8 @@
     box-sizing: border-box;
 }
 
-html, body {
+html,
+body {
     height: 100%;
     font-family: Arial, sans-serif;
 }
@@ -27,9 +28,16 @@ html, body {
 }
 
 /* Search and Filter Styling */
-#searchBar {
+.search-section {
+    display: flex;
+    gap: 10px;
+    align-items: center;
     width: 100%;
-    max-width: 400px;
+    max-width: 500px;
+}
+
+#searchBar {
+    flex: 1;
     padding: 12px 16px;
     font-size: 16px;
     border: 2px solid #ddd;
@@ -43,6 +51,30 @@ html, body {
     box-shadow: 0 0 0 3px rgba(1, 92, 93, 0.1);
 }
 
+#searchBtn {
+    padding: 12px 24px;
+    background-color: #015c5d;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+}
+
+#searchBtn:hover {
+    background-color: #017d7e;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(1, 92, 93, 0.3);
+}
+
+#searchBtn:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 4px rgba(1, 92, 93, 0.3);
+}
+
 .filter-section {
     display: flex;
     gap: 15px;
@@ -51,7 +83,8 @@ html, body {
     justify-content: center;
 }
 
-.filter-btn, #todayButton {
+.filter-btn,
+#todayButton {
     padding: 10px 20px;
     background-color: #015c5d;
     color: white;
@@ -62,7 +95,8 @@ html, body {
     transition: background-color 0.3s ease;
 }
 
-.filter-btn:hover, #todayButton:hover {
+.filter-btn:hover,
+#todayButton:hover {
     background-color: #017d7e;
 }
 
@@ -81,6 +115,18 @@ html, body {
 }
 
 /* Table Styling */
+.table-section {
+    width: 100%;
+    max-width: 1200px;
+    margin-bottom: 20px;
+}
+
+.previous-section {
+    margin-top: 40px;
+    padding-top: 40px;
+    border-top: 2px solid #ddd;
+}
+
 .table-container {
     width: 100%;
     max-width: 1200px;
@@ -108,7 +154,8 @@ thead th {
     text-align: left;
 }
 
-td, th {
+td,
+th {
     padding: 12px 16px;
     text-align: center;
     border-bottom: 1px solid #ddd;
@@ -151,7 +198,8 @@ tbody tr:hover {
 }
 
 /* No Record Message */
-.noPatientRecord {
+.noPatientRecord,
+.no-appointments {
     font-size: 16px;
     font-style: italic;
     color: #666;
@@ -159,6 +207,33 @@ tbody tr:hover {
     padding: 40px;
     width: 100%;
 }
+
+/* Loading and Error States */
+.text-center {
+    text-align: center;
+    padding: 20px;
+}
+
+.error-message {
+    color: #dc3545;
+    background-color: #f8d7da;
+    border: 1px solid #f5c6cb;
+    border-radius: 8px;
+    padding: 20px;
+    font-weight: 500;
+}
+
+.patient-id {
+    color: #015c5d;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.patient-id:hover {
+    color: #017d7e;
+}
+
 
 /* Table Header */
 .table-header {
@@ -174,36 +249,48 @@ tbody tr:hover {
         padding: 20px;
         gap: 15px;
     }
-    
-    #searchBar {
+
+    .search-section {
         max-width: 100%;
+        flex-direction: row;
+    }
+
+    #searchBar {
         font-size: 14px;
     }
-    
+
+    #searchBtn {
+        padding: 10px 16px;
+        font-size: 14px;
+    }
+
     .filter-section {
         flex-direction: column;
         width: 100%;
         gap: 10px;
     }
-    
-    .filter-btn, #todayButton, #datePicker {
+
+    .filter-btn,
+    #todayButton,
+    #datePicker {
         width: 100%;
         max-width: 300px;
     }
-    
+
     .table-container {
         font-size: 12px;
     }
-    
-    td, th {
+
+    td,
+    th {
         padding: 8px 12px;
     }
-    
+
     .table-header {
         font-size: 20px;
         margin-bottom: 20px;
     }
-    
+
     .prescription-btn {
         width: 25px;
         height: 25px;
@@ -211,19 +298,31 @@ tbody tr:hover {
     }
 }
 
+
 @media (max-width: 480px) {
     .main-content {
         padding: 15px;
     }
-    
+
+    .search-section {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    #searchBtn {
+        width: 100%;
+        padding: 10px;
+    }
+
     .table-container {
         font-size: 11px;
     }
-    
-    td, th {
+
+    td,
+    th {
         padding: 6px 8px;
     }
-    
+
     .table-header {
         font-size: 18px;
     }

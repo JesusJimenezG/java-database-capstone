@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,43 +9,76 @@
     <link rel="stylesheet" th:href="@{/assets/css/adminDashboard.css}">
     <link rel="stylesheet" th:href="@{/assets/css/doctorDashboard.css}">
     <link rel="stylesheet" th:href="@{/assets/css/style.css}">
+
     <script th:src="@{/js/render.js}" defer></script>
     <script th:src="@{/js/util.js}" defer></script>
-    <script th:src="@{/js/components/header.js}" defer></script>
+    <script type="module" th:src="@{/js/components/header.js}" defer></script>
     <script th:src="@{/js/components/footer.js}" defer></script>
-    <script th:src="@{/js/components/patientRows.js}" defer></script>
-    <script type="module" th:src="@{/js/services/patientServices.js}" defer></script>
-    <script type="module" th:src="@{/js/doctorDashboard.js}" defer></script>
+    <script type="module" th:src="@{/js/components/patientRows.js}"></script>
+    <script type="module" th:src="@{/js/doctorDashboard.js}"></script>
 </head>
+
 <body>
     <div class="container">
         <div class="wrapper">
             <div id="header"></div>
+
             <main class="main-content">
-                <input type="text" id="searchBar" placeholder="Search patients..." />
+                <div class="search-section">
+                    <input type="text" id="searchBar" placeholder="Search patients by name..." />
+                    <button id="searchBtn" class="search-btn">Search</button>
+                </div>
+
                 <div class="filter-section">
-                    <button id="todayButton" class="filter-btn">Today's Appointments</button>
+                    <button id="todayButton">Today's Appointments</button>
                     <input type="date" id="datePicker" />
                 </div>
-                <div class="table-container">
-                    <table id="patientTable">
+
+                <!-- Today's Appointments Table -->
+                <div class="table-section">
+                    <h2 class="table-header">Today's Appointments</h2>
+                    <table id="todayTable">
                         <thead>
                             <tr>
                                 <th>Patient ID</th>
                                 <th>Name</th>
                                 <th>Phone</th>
                                 <th>Email</th>
+                                <th>Time</th>
                                 <th>Prescription</th>
                             </tr>
                         </thead>
-                        <tbody id="patientTableBody">
-                            <!-- Dynamic content will be inserted here -->
+                        <tbody id="todayTableBody">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Previous Appointments Table -->
+                <div class="table-section previous-section">
+                    <h2 class="table-header">Previous Appointments</h2>
+                    <table id="previousTable">
+                        <thead>
+                            <tr>
+                                <th>Patient ID</th>
+                                <th>Name</th>
+                                <th>Phone</th>
+                                <th>Email</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Prescription</th>
+                            </tr>
+                        </thead>
+                        <tbody id="previousTableBody">
+                            <!-- Populated dynamically -->
                         </tbody>
                     </table>
                 </div>
             </main>
+
             <div id="footer"></div>
         </div>
     </div>
 </body>
+
 </html>

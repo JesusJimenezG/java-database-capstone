@@ -1,4 +1,5 @@
 // modals.js
+import { bookAppointment } from '../services/appointmentRecordService.js';
 export function openModal(type) {
   let modalContent = '';
   if (type === 'addDoctor') {
@@ -73,10 +74,11 @@ export function openModal(type) {
   }
 
   document.getElementById('modal-body').innerHTML = modalContent;
-  document.getElementById('modal').style.display = 'block';
+  const modal = document.getElementById('modal');
+  modal.style.display = 'flex';
 
   document.getElementById('closeModal').onclick = () => {
-    document.getElementById('modal').style.display = 'none';
+    modal.style.display = 'none';
   };
 
   if (type === "patientSignup") {
@@ -92,10 +94,90 @@ export function openModal(type) {
   }
 
   if (type === 'adminLogin') {
-    document.getElementById('adminLoginBtn').addEventListener('click', adminLoginHandler);
+    document.getElementById('adminLoginBtn').addEventListener('click', window.adminLoginHandler);
   }
 
   if (type === 'doctorLogin') {
-    document.getElementById('doctorLoginBtn').addEventListener('click', doctorLoginHandler);
+    document.getElementById('doctorLoginBtn').addEventListener('click', window.doctorLoginHandler);
   }
+}
+
+export function showBookingOverlay(e, doctor, patient) {
+  const button = e.target;
+  const rect = button.getBoundingClientRect();
+  console.log(patient.name)
+  console.log(patient)
+  const ripple = document.createElement("div");
+  ripple.classList.add("ripple-overlay");
+  ripple.style.left = `${e.clientX}px`;
+  ripple.style.top = `${e.clientY}px`;
+  document.body.appendChild(ripple);
+
+  setTimeout(() => ripple.classList.add("active"), 50);
+
+  const modalApp = document.createElement("div");
+  modalApp.classList.add("modalApp");
+
+  // Parse availability times - handle both array and string formats
+  let availableTimes = [];
+  if (doctor.availability) {
+    if (Array.isArray(doctor.availability)) {
+      availableTimes = doctor.availability;
+    } else if (typeof doctor.availability === 'string') {
+      availableTimes = doctor.availability.split(',').map(t => t.trim());
+    }
+  }
+
+  modalApp.innerHTML = `
+    <h2>Book Appointment</h2>
+    <input class="input-field" type="text" value="${patient.name}" disabled />
+    <input class="input-field" type="text" value="${doctor.name}" disabled />
+    <input class="input-field" type="text" value="${doctor.specialty}" disabled/>
+    <input class="input-field" type="email" value="${doctor.email}" disabled/>
+    <input class="input-field" type="date" id="appointment-date" min="${new Date().toISOString().split('T')[0]}" />
+    <select class="input-field" id="appointment-time">
+      <option value="">Select time</option>
+      ${availableTimes.length > 0 ? availableTimes.map(t => `<option value="${t}">${t}</option>`).join('') : '<option value="">No times available</option>'}
+    </select>
+    <button class="confirm-booking">Confirm Booking</button>
+  `;
+
+  document.body.appendChild(modalApp);
+
+  setTimeout(() => modalApp.classList.add("active"), 600);
+
+  modalApp.querySelector(".confirm-booking").addEventListener("click", async () => {
+    const date = modalApp.querySelector("#appointment-date").value;
+    const time = modalApp.querySelector("#appointment-time").value;
+    
+    if (!date) {
+      alert("Please select a date");
+      return;
+    }
+    
+    if (!time) {
+      alert("Please select a time");
+      return;
+    }
+    
+    const token = localStorage.getItem("token");
+    const startTime = time.split('-')[0].trim();
+    const appointment = {
+      doctor: { id: doctor.id },
+      patient: { id: patient.id },
+      appointmentTime: `${date}T${startTime}:00`,
+      status: 0
+    };
+
+
+    const { success, message } = await bookAppointment(appointment, token);
+
+    if (success) {
+      alert("Appointment Booked successfully");
+      ripple.remove();
+      modalApp.remove();
+    } else {
+      alert("❌ Failed to book an appointment :: " + message);
+    }
+  });
 }
