@@ -29,6 +29,7 @@ services:
 
   app:
     build: .
+    image: smart-clinic-backend:latest
     container_name: cms-app
     # restart: unless-stopped
     depends_on:
